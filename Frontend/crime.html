@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Case Briefing — Case Zero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-crime">
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <nav class="navbar">
+    <span class="nav-case-id">CASE #0001</span>
+    <h1 class="nav-title">CASE ZERO</h1>
+    <div id="timerDisplay" class="nav-timer">⏱ 10:00</div>
+  </nav>
+
+  <main class="content-main fade-in">
+    <div class="page-header">
+      <p class="section-label">— CASE BRIEFING —</p>
+      <h2 class="page-title" id="caseTitle">Loading...</h2>
+      <p class="case-meta" id="caseDate"></p>
+    </div>
+
+    <div class="dossier-card">
+      <div class="dossier-corner tl"></div>
+      <div class="dossier-corner tr"></div>
+      <div class="dossier-corner bl"></div>
+      <div class="dossier-corner br"></div>
+      <p class="dossier-text" id="caseStory"></p>
+    </div>
+
+    <p class="highlight-line">Three suspects. Multiple motives. One truth.</p>
+
+    <button class="noir-btn" onclick="goTo('suspects.html')">
+      ENTER INTERROGATION ROOM <span class="btn-arrow">→</span>
+    </button>
+  </main>
+
+  <script src="timer.js"></script>
+  <script>
+    fetch('http://localhost:8080/api/briefing')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('caseTitle').innerText = d.title;
+        document.getElementById('caseDate').innerText = 'Filed: ' + d.date;
+        document.getElementById('caseStory').innerText = d.story;
+      });
+    function goTo(p) {
+      document.body.classList.add('fade-out');
+      setTimeout(() => window.location.href = p, 400);
+    }
+  </script>
+</body>
+</html>

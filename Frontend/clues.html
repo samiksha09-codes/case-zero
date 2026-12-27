@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interrogation — Case Zero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-clues">
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <nav class="navbar">
+    <span class="nav-case-id">CASE #0001</span>
+    <h1 class="nav-title">CASE ZERO</h1>
+    <div id="timerDisplay" class="nav-timer">⏱ 10:00</div>
+  </nav>
+
+  <main class="content-main fade-in">
+    <div class="interrogation-header">
+      <p class="section-label">— INTERROGATION ROOM —</p>
+      <h2 class="suspect-headline" id="suspectName">Loading...</h2>
+      <div class="suspect-tags">
+        <span class="tag" id="suspectRole">—</span>
+        <span class="tag tag-motive" id="suspectMotive">—</span>
+      </div>
+    </div>
+
+    <div class="evidence-section">
+      <p class="section-label">— EVIDENCE ON THE TABLE —</p>
+      <p class="evidence-intro" id="evidenceIntro"></p>
+      <div class="evidence-grid" id="evidenceContainer"></div>
+    </div>
+
+    <div class="interrogation-section">
+      <p class="section-label">— DETECTIVE QUESTIONS —</p>
+      <div class="chat-box" id="chatBox">
+        <div class="chat-bubble detective">
+          <span class="chat-label">DET. SHARMA</span>
+          <p id="introLine">Sit down. We have questions.</p>
+        </div>
+      </div>
+      <div class="question-buttons" id="questionButtons"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="noir-btn noir-btn-ghost" onclick="goTo('suspects.html')">← BACK</button>
+      <button class="noir-btn" onclick="goTo('final.html')">MAKE ARREST →</button>
+    </div>
+  </main>
+
+  <script src="timer.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("name");
+
+    const qaData = {
+      "Riya": [
+        { q: "Where were you at midnight?", a: "I already told the officers — I left at 10:30 PM. The valet ticket has the exact timestamp. I was on a conference call with London by 11 PM. My entire team can confirm. Check the logs." },
+        { q: "We found your threatening emails.", a: "That was business language, detective. Over my dead body is a figure of speech. I was furious about the merger, not planning a murder. I had every reason to keep Arjun alive." },
+        { q: "Why should we believe you?", a: "Because Arjun dead is a disaster for me. Without him I lose everything we built. I am not stupid enough to destroy my own empire." }
+      ],
+      "Karan": [
+        { q: "You called him four times that night.", a: "We were friends! He kept ignoring me. I just wanted one real conversation. That is not a crime, is it, detective?" },
+        { q: "Your drink was spiked with sedatives.", a: "What?! I had no idea. Someone must have put something in my whiskey — that is why I blacked out. I am a victim here too. Why is nobody investigating that?" },
+        { q: "You were always in his shadow.", a: "...Yes. Every day for fifteen years. The awards, the covers, the connections — always Arjun. I just wanted him to see me as an equal. That is all I wanted." }
+      ],
+      "Neha": [
+        { q: "CCTV shows you re-entering at 11:55 PM.", a: "That is impossible. It must be someone else. I took the service elevator straight down. I did not go back inside. I want a lawyer before I say anything else." },
+        { q: "Tell us about the book you were writing.", a: "Three years of work. Everything I witnessed. Arjun threatened to destroy it — sue me into silence. But I did not kill him over it. I was going to fight it through proper channels." },
+        { q: "Your prints are on the wine glass.", a: "I set his evening drink on the desk before I left. That is standard — it is part of my duties. I placed it hours before he died. That proves absolutely nothing." }
+      ]
+    };
+
+    let asked = new Set();
+
+    function typeAnswer(text) {
+      const chatBox = document.getElementById('chatBox');
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble suspect';
+      bubble.innerHTML = `<span class="chat-label">${name.toUpperCase()}</span><p></p>`;
+      chatBox.appendChild(bubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      const p = bubble.querySelector('p');
+      let i = 0;
+      const iv = setInterval(() => {
+        p.textContent += text[i++];
+        chatBox.scrollTop = chatBox.scrollHeight;
+        if (i >= text.length) {
+          clearInterval(iv);
+          saveToNotebook(name, text.substring(0, 60) + '...');
+        }
+      }, 22);
+    }
+
+    function askQuestion(idx, qText) {
+      if (asked.has(idx)) return;
+      asked.add(idx);
+      document.getElementById('qbtn-' + idx).classList.add('asked');
+      const chatBox = document.getElementById('chatBox');
+      const det = document.createElement('div');
+      det.className = 'chat-bubble detective';
+      det.innerHTML = `<span class="chat-label">DET. SHARMA</span><p>${qText}</p>`;
+      chatBox.appendChild(det);
+      chatBox.scrollTop = chatBox.scrollHeight;
+      setTimeout(() => typeAnswer(qaData[name][idx].a), 500);
+    }
+
+    function saveToNotebook(suspectName, note) {
+      let nb = JSON.parse(sessionStorage.getItem('notebook') || '[]');
+      if (!nb.find(e => e.name === suspectName + ' (interrogated)')) {
+        nb.push({ name: suspectName + ' (interrogated)', note });
+        sessionStorage.setItem('notebook', JSON.stringify(nb));
+      }
+    }
+
+    fetch('http://localhost:8080/api/suspects')
+      .then(r => r.json())
+      .then(suspects => {
+        const s = suspects.find(s => s.name.startsWith(name));
+        if (s) {
+          document.getElementById('suspectName').innerText = s.name;
+          document.getElementById('suspectRole').innerText = s.role;
+          document.getElementById('suspectMotive').innerText = 'MOTIVE: ' + s.motive;
+          document.getElementById('introLine').innerText = `${s.name}. Sit down. We know more than you think.`;
+        }
+      });
+
+    const qs = qaData[name];
+    const btnBox = document.getElementById('questionButtons');
+    if (qs) {
+      qs.forEach((qa, i) => {
+        btnBox.innerHTML += `<button class="q-btn" id="qbtn-${i}" onclick="askQuestion(${i}, '${qa.q.replace(/'/g,"\\'")}')">❓ ${qa.q}</button>`;
+      });
+    }
+
+    fetch('http://localhost:8080/api/evidence')
+      .then(r => r.json())
+      .then(evidence => {
+        const filtered = evidence.filter(e => e.suspect === name);
+        document.getElementById('evidenceIntro').innerText =
+          `${name}, we have ${filtered.length} pieces of hard evidence linking you to this crime.`;
+        const c = document.getElementById('evidenceContainer');
+        filtered.forEach(e => {
+          c.innerHTML += `
+            <div class="evidence-card">
+              <span class="badge badge-${e.relevance.toLowerCase()}">${e.relevance}</span>
+              <h3 class="ev-title">${e.item}</h3>
+              <p class="ev-desc">${e.description}</p>
+            </div>
+          `;
+          let nb = JSON.parse(sessionStorage.getItem('notebook') || '[]');
+          const key = `${name}: ${e.item}`;
+          if (!nb.find(n => n.name === key)) {
+            nb.push({ name: key, note: e.relevance + ' evidence' });
+            sessionStorage.setItem('notebook', JSON.stringify(nb));
+          }
+        });
+      });
+
+    function goTo(p) {
+      document.body.classList.add('fade-out');
+      setTimeout(() => window.location.href = p, 400);
+    }
+  </script>
+</body>
+</html>

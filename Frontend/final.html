@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Final Arrest — Case Zero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-final">
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <nav class="navbar">
+    <span class="nav-case-id">CASE #0001</span>
+    <h1 class="nav-title">CASE ZERO</h1>
+    <div id="timerDisplay" class="nav-timer">⏱ 10:00</div>
+  </nav>
+
+  <main class="content-main fade-in">
+    <div class="page-header">
+      <p class="section-label">— FINAL ARREST WARRANT —</p>
+      <h2 class="page-title">WHO IS THE KILLER?</h2>
+      <p class="case-meta">Choose carefully, detective. One chance to close this case.</p>
+    </div>
+
+    <div class="arrest-grid">
+      <button class="arrest-btn" onclick="checkAnswer('Riya')">
+        <span class="arrest-num">01</span>
+        <span class="arrest-name">RIYA SHARMA</span>
+        <span class="arrest-role">Business Partner</span>
+      </button>
+      <button class="arrest-btn" onclick="checkAnswer('Karan')">
+        <span class="arrest-num">02</span>
+        <span class="arrest-name">KARAN VERMA</span>
+        <span class="arrest-role">Close Friend</span>
+      </button>
+      <button class="arrest-btn" onclick="checkAnswer('Neha')">
+        <span class="arrest-num">03</span>
+        <span class="arrest-name">NEHA KAPOOR</span>
+        <span class="arrest-role">Personal Assistant</span>
+      </button>
+    </div>
+  </main>
+
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result-box" id="resultBox"></div>
+  </div>
+
+  <script src="timer.js"></script>
+  <script>
+    function checkAnswer(name) {
+      const overlay = document.getElementById('resultOverlay');
+      const box = document.getElementById('resultBox');
+      const end = parseInt(sessionStorage.getItem('caseTimer'));
+      const elapsed = Math.floor((Date.now() - (end - 10 * 60 * 1000)) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+
+      if (name === 'Neha') {
+        box.innerHTML = `
+          <p class="result-stamp">CASE CLOSED</p>
+          <h2 class="result-title">CORRECT, DETECTIVE.</h2>
+          <p class="result-desc">Neha Kapoor has been taken into custody.<br>
+          She re-entered the penthouse at 11:55 PM and placed the poisoned wine glass on Arjun's desk.<br>
+          Her fingerprints sealed her fate.</p>
+          <p class="result-time">⏱ Time taken: ${mins}m ${secs}s</p>
+          <button class="noir-btn" onclick="restart()" style="margin-top:24px;">REOPEN CASE ↺</button>
+        `;
+      } else {
+        box.innerHTML = `
+          <p class="result-stamp wrong">CASE COLD</p>
+          <h2 class="result-title">WRONG SUSPECT.</h2>
+          <p class="result-desc">Your accusation was unfounded.<br>
+          The real killer slipped away.<br>
+          Re-examine the evidence and try again.</p>
+          <button class="noir-btn" onclick="closeOverlay()" style="margin-top:24px;">GO BACK ←</button>
+        `;
+      }
+      overlay.classList.add('active');
+    }
+
+    function closeOverlay() {
+      document.getElementById('resultOverlay').classList.remove('active');
+    }
+
+    function restart() {
+      sessionStorage.clear();
+      sessionStorage.setItem('caseTimer', Date.now() + 10 * 60 * 1000);
+      document.body.classList.add('fade-out');
+      setTimeout(() => window.location.href = 'index.html', 400);
+    }
+  </script>
+</body>
+</html>

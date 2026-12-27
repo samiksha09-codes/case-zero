@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Suspects — Case Zero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-suspects">
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <nav class="navbar">
+    <span class="nav-case-id">CASE #0001</span>
+    <h1 class="nav-title">CASE ZERO</h1>
+    <div id="timerDisplay" class="nav-timer">⏱ 10:00</div>
+  </nav>
+
+  <main class="content-main fade-in">
+    <div class="page-header">
+      <p class="section-label">— PERSONS OF INTEREST —</p>
+      <h2 class="page-title">SELECT A SUSPECT</h2>
+      <p class="case-meta">Click a suspect to enter the interrogation room</p>
+    </div>
+
+    <div class="suspect-grid" id="suspectGrid">
+      <p class="loading-text">Retrieving files...</p>
+    </div>
+
+    <div class="notebook" id="notebook">
+      <p class="notebook-title">📓 DETECTIVE'S NOTEBOOK</p>
+      <div id="notebookEntries">
+        <p class="notebook-empty">No suspects interrogated yet.</p>
+      </div>
+    </div>
+
+    <button class="noir-btn" onclick="goTo('final.html')" style="margin-top:40px;">
+      MAKE FINAL ARREST <span class="btn-arrow">→</span>
+    </button>
+  </main>
+
+  <script src="timer.js"></script>
+  <script>
+    fetch('http://localhost:8080/api/suspects')
+      .then(r => r.json())
+      .then(suspects => {
+        const grid = document.getElementById('suspectGrid');
+        grid.innerHTML = '';
+        suspects.forEach(s => {
+          const firstName = s.name.split(' ')[0];
+          const interrogated = JSON.parse(sessionStorage.getItem('notebook') || '[]');
+          const done = interrogated.find(e => e.name === s.name + ' (interrogated)');
+          grid.innerHTML += `
+            <div class="suspect-card ${done ? 'interrogated' : ''}" onclick="goTo('clues.html?name=${firstName}')">
+              <div class="suspect-number">0${suspects.indexOf(s)+1}</div>
+              <div class="suspect-info">
+                <h3 class="suspect-name">${s.name}</h3>
+                <p class="suspect-role">${s.role}</p>
+                <p class="suspect-motive">MOTIVE: ${s.motive}</p>
+              </div>
+              <div class="suspect-status">${done ? '✓ QUESTIONED' : 'INTERROGATE →'}</div>
+            </div>
+          `;
+        });
+      });
+
+    const notebook = JSON.parse(sessionStorage.getItem('notebook') || '[]');
+    const entries = document.getElementById('notebookEntries');
+    if (notebook.length > 0) {
+      entries.innerHTML = notebook.map(e => `
+        <div class="notebook-entry">
+          <span class="nb-name">${e.name}</span>
+          <span class="nb-note">${e.note}</span>
+        </div>
+      `).join('');
+    }
+
+    function goTo(p) {
+      document.body.classList.add('fade-out');
+      setTimeout(() => window.location.href = p, 400);
+    }
+  </script>
+</body>
+</html>
